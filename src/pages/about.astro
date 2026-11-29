@@ -56,6 +56,14 @@ const structuredData = {
       .content-card { min-height: 190px; padding: 25px; border: 1px solid #dedede; border-radius: 10px; background: #fff; }
       .content-card h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -.45px; }
       .content-card p { margin: 0; color: #555; font-size: 14px; line-height: 1.75; }
+      .method-card { margin-top: 16px; padding: 28px; border: 1px solid #dedede; border-radius: 10px; background: #f8f8f8; }
+      .method-eyebrow { color: #a34712; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
+      .method-card h2 { margin: 10px 0 10px; font-size: 23px; letter-spacing: -.6px; }
+      .method-card > p { max-width: 720px; margin: 0; color: #555; font-size: 14px; line-height: 1.75; }
+      .method-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+      .method-points div { display: flex; flex-direction: column; gap: 7px; padding: 15px; border: 1px solid #e3e3e3; border-radius: 8px; background: #fff; }
+      .method-points strong { font-size: 13px; }
+      .method-points span { color: #666; font-size: 12px; line-height: 1.6; }
       .contact-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; margin-top: 16px; padding: 30px; border: 1px solid #ddd; border-radius: 10px; background: #f7f7f7; }
       .contact-card h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.6px; }
       .contact-card p { margin: 0 0 18px; color: #555; font-size: 14px; line-height: 1.65; }
@@ -78,6 +86,8 @@ const structuredData = {
         .intro { font-size: 16px; }
         .content-grid { grid-template-columns: 1fr; margin-top: 36px; }
         .content-card { min-height: 0; padding: 22px; }
+        .method-card { padding: 22px; }
+        .method-points { grid-template-columns: 1fr; }
         .contact-card { padding: 24px; }
         .footer-inner { min-height: 0; align-items: flex-start; flex-direction: column; padding: 24px 0; }
       }
@@ -93,6 +103,7 @@ const structuredData = {
         </a>
         <nav aria-label="Primary navigation">
           <a href="/">Home</a>
+          <a href="/#all-updates">All updates</a>
           <a href="/about" aria-current="page">About</a>
         </nav>
       </div>
@@ -125,6 +136,20 @@ const structuredData = {
         </section>
       </div>
 
+      <section class="method-card" aria-labelledby="method-heading">
+        <span class="method-eyebrow">OUR APPROACH</span>
+        <h2 id="method-heading">How we think about AI product impact</h2>
+        <p>
+          We look beyond announcements. Our coverage focuses on what has shipped, who it helps,
+          the problem it addresses, and the evidence or practical implications behind the change.
+        </p>
+        <div class="method-points">
+          <div><strong>Product relevance</strong><span>What changed, and which users or teams may benefit?</span></div>
+          <div><strong>Practical context</strong><span>How does the update fit into real workflows and products?</span></div>
+          <div><strong>Impact over hype</strong><span>We aim to distinguish demonstrated outcomes from potential benefits.</span></div>
+        </div>
+      </section>
+
       <section class="contact-card" aria-labelledby="contact-heading">
         <h2 id="contact-heading">Get in touch</h2>
         <p>Have feedback, a question, or an AI product story worth sharing? We'd love to hear from you.</p>
@@ -137,6 +162,7 @@ const structuredData = {
         <div class="footer-copy">AI Product Impact<br />Product intelligence for the AI era.</div>
         <div class="footer-links">
           <a href="/">Home</a>
+          <a href="/#all-updates">All updates</a>
           <a href="/about" aria-current="page">About</a>
           <a href="mailto:ciptaris.labs@gmail.com">Contact</a>
         </div>
