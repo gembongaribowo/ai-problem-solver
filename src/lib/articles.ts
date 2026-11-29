@@ -325,6 +325,63 @@ export async function listHomepageArchiveArticles(
   }
 }
 
+export async function listRelatedPublishedArticles(
+  runtimeEnv: ArticleRuntimeEnv,
+  currentSlug: string,
+  category?: string | null,
+  limit = 3
+): Promise<ArticleListResult> {
+  if (!isD1Ready(runtimeEnv)) {
+    return { data: [], error: d1UnavailableError(runtimeEnv) };
+  }
+
+  const safeLimit = Math.min(6, Math.max(1, Math.floor(limit) || 3));
+  try {
+    const categoryResult = category
+      ? await runtimeEnv.DB!
+          .prepare(
+            `SELECT ${HOMEPAGE_CARD_COLUMNS}
+             FROM articles
+             WHERE status = ? AND slug <> ? AND LOWER(COALESCE(category, '')) = ?
+             ORDER BY published_at DESC, id ASC
+             LIMIT ?`
+          )
+          .bind('published', currentSlug, String(category).trim().toLowerCase(), safeLimit)
+          .all<ArticleRecord>()
+      : null;
+
+    if (categoryResult?.success === false) {
+      throw new Error('D1 related-article query failed.');
+    }
+
+    let rows = categoryResult?.results ?? [];
+    if (rows.length < safeLimit) {
+      const excludedSlugs = [currentSlug, ...rows.map((row) => String(row.slug ?? ''))];
+      const placeholders = excludedSlugs.map(() => '?').join(', ');
+      const fallback = await runtimeEnv.DB!
+        .prepare(
+          `SELECT ${HOMEPAGE_CARD_COLUMNS}
+           FROM articles
+           WHERE status = ? AND slug NOT IN (${placeholders})
+           ORDER BY published_at DESC, id ASC
+           LIMIT ?`
+        )
+        .bind('published', ...excludedSlugs, safeLimit - rows.length)
+        .all<ArticleRecord>();
+
+      if (fallback.success === false) {
+        throw new Error('D1 related-article fallback query failed.');
+      }
+      rows = [...rows, ...(fallback.results ?? [])];
+    }
+
+    return { data: rows.slice(0, safeLimit), error: null };
+  } catch (error) {
+    console.error('D1 related article query failed.', error);
+    return { data: [], error };
+  }
+}
+
 export async function listHomepageCategories(
   runtimeEnv: ArticleRuntimeEnv
 ): Promise<{ data: string[]; error: unknown | null }> {
