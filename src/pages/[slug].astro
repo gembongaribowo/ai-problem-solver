@@ -1,10 +1,14 @@
 ---
 import { env } from 'cloudflare:workers';
-import { getPublishedArticleBySlug, type ArticleRuntimeEnv } from "../lib/articles";
+import { getPublishedArticleBySlug, listRelatedPublishedArticles, type ArticleRuntimeEnv } from "../lib/articles";
 
 const runtimeEnv = env as unknown as ArticleRuntimeEnv;
 const { slug } = Astro.params;
 const { data: article, error } = await getPublishedArticleBySlug(runtimeEnv, slug ?? "");
+const relatedResult = article
+  ? await listRelatedPublishedArticles(runtimeEnv, String(article.slug ?? slug ?? ""), article.category, 3)
+  : { data: [], error: null };
+const relatedArticles = relatedResult.data ?? [];
 
 if (error) {
   console.error("Article lookup failed:", error);
@@ -269,12 +273,11 @@ const articleStructuredData = {
         </a>
 
 
-        <a
-          href="/"
-          class="back-link"
-        >
-          ← All updates
-        </a>
+        <nav class="top-nav" aria-label="Primary navigation">
+          <a href="/">Home</a>
+          <a href="/#all-updates" class="is-active">All updates</a>
+          <a href="/about">About</a>
+        </nav>
 
       </div>
 
@@ -289,7 +292,9 @@ const articleStructuredData = {
     {isStructuredArticle && (
 
       <main class="page-container">
-
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">›</span><a href="/#all-updates">All updates</a><span aria-hidden="true">›</span><span aria-current="page">{articleTitle}</span>
+        </nav>
 
         <!-- HERO -->
 
@@ -805,7 +810,9 @@ const articleStructuredData = {
     {!isStructuredArticle && (
 
       <main class="page-container">
-
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">›</span><a href="/#all-updates">All updates</a><span aria-hidden="true">›</span><span aria-current="page">{articleTitle}</span>
+        </nav>
 
         <!-- HERO -->
 
@@ -968,20 +975,49 @@ const articleStructuredData = {
 
 
 
+    {relatedArticles.length > 0 && (
+      <section class="related-section" aria-labelledby="related-heading">
+        <div class="related-inner">
+          <div class="related-heading">
+            <span class="related-kicker">KEEP EXPLORING</span>
+            <h2 id="related-heading">You might also like</h2>
+            <p>More AI product updates selected from the same topic and latest coverage.</p>
+          </div>
+          <div class="related-grid">
+            {relatedArticles.map((related) => (
+              <article class="related-card">
+                <div class="related-meta">
+                  <span>{related.category ?? 'AI'}</span>
+                  <span>{related.source_name ?? 'AI Product Impact'}</span>
+                </div>
+                <h3><a href={`/${related.slug}`}>{related.title ?? related.source_title ?? 'Untitled update'}</a></h3>
+                {related.summary && <p>{related.summary}</p>}
+                <a class="related-link" href={`/${related.slug}`}>Read update →</a>
+              </article>
+            ))}
+          </div>
+          <a class="explore-more-link" href="/#all-updates">Explore all updates →</a>
+        </div>
+      </section>
+    )}
+
     <!-- =====================================================
          FOOTER
          ===================================================== -->
 
     <footer class="site-footer">
-
-      <div>
-        AI Product Impact
+      <div class="article-footer-inner">
+        <div class="article-footer-brand">
+          <strong>AI Product Impact</strong>
+          <span>Product intelligence for the AI era.</span>
+        </div>
+        <nav aria-label="Footer navigation">
+          <a href="/">Home</a>
+          <a href="/#all-updates">All updates</a>
+          <a href="/about">About</a>
+          <a href="mailto:ciptaris.labs@gmail.com">Contact</a>
+        </nav>
       </div>
-
-      <span>
-        AI Product Impact
-      </span>
-
     </footer>
 
 
