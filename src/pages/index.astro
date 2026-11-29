@@ -430,7 +430,7 @@ const homeStructuredData = {
           )}
 
           {archiveTotal > 0 && (
-            <section class="update-section" id="all-updates" data-section>
+            <section class="update-section" id="earlier-updates" data-section>
               <div class="section-heading">
                 <div>
                   <span class="section-kicker">ARCHIVE</span>
@@ -1085,7 +1085,9 @@ const homeStructuredData = {
 
   @media (max-width: 640px) {
     .header-inner { padding: 11px 15px; }
-    .top-nav { display: none; }
+    .header-inner { flex-wrap: wrap; gap: 8px 16px; }
+    .top-nav { width: 100%; display: flex; justify-content: flex-end; gap: 20px; }
+    .top-nav a { min-height: 38px; display: inline-flex; align-items: center; padding: 4px 0; }
     .main-container { padding: 24px 14px 42px; }
     .hero-strip { padding-top: 8px; }
 
@@ -1635,5 +1637,14 @@ const homeStructuredData = {
   .archive-pagination-status { color: #666666; font-size: 12px; }
   .archive-pagination button { min-width: 190px; min-height: 48px; cursor: pointer; }
   .archive-pagination button[hidden] { display: none; }
+
+
+  .filter-results-status { color: #A0A0A0; }
+  .search-clear { background: #333333; color: #F6F6F6; }
+  .search-clear:hover { background: #555555; }
+  @media (max-width: 640px) {
+    .header-inner { align-items: center; }
+    .top-nav { justify-content: flex-start; }
+  }
 
 </style>
