@@ -48,19 +48,20 @@ export async function GET(): Promise<Response> {
         typeof article?.slug === 'string' && article.slug.trim().length > 0
       )
       .map((article) => {
-      const slug = article.slug.trim();
-      const loc = `${SITE_URL}/${encodeURIComponent(slug)}`;
-      const parsedDate = article.published_at ? new Date(article.published_at) : null;
-      const lastmod =
-        parsedDate && !Number.isNaN(parsedDate.getTime())
-          ? `\n    <lastmod>${parsedDate.toISOString()}</lastmod>`
-          : '';
+        const slug = article.slug.trim();
+        const loc = `${SITE_URL}/${encodeURIComponent(slug)}`;
+        const parsedDate = article.published_at ? new Date(article.published_at) : null;
+        const lastmod =
+          parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? `\n    <lastmod>${parsedDate.toISOString()}</lastmod>`
+            : '';
 
-      return `  <url>\n    <loc>${escapeXml(loc)}</loc>${lastmod}\n  </url>`;
-    });
+        return `  <url>\n    <loc>${escapeXml(loc)}</loc>${lastmod}\n  </url>`;
+      });
 
     const urls = [
       `  <url>\n    <loc>${SITE_URL}/</loc>\n  </url>`,
+      `  <url>\n    <loc>${SITE_URL}/about</loc>\n  </url>`,
       ...articleUrls,
     ];
 
