@@ -131,8 +131,10 @@ const organizationalImpact =
 
 let publishedDate = "";
 
-if (article.source_published_at) {
-  const date = new Date(article.source_published_at);
+const articlePublishedAt = article.source_published_at || article.published_at || null;
+
+if (articlePublishedAt) {
+  const date = new Date(articlePublishedAt);
 
   if (!Number.isNaN(date.getTime())) {
     publishedDate = date.toLocaleDateString("en-US", {
@@ -167,7 +169,6 @@ const rawArticleDescription = String(article.summary || standardWhyItMatters || 
 const articleDescription = rawArticleDescription.length > 160
   ? `${rawArticleDescription.slice(0, 157).trimEnd()}...`
   : rawArticleDescription;
-const articlePublishedAt = article.source_published_at || null;
 const parsedArticlePublishedAt = articlePublishedAt ? new Date(articlePublishedAt) : null;
 const articlePublishedIso = parsedArticlePublishedAt && !Number.isNaN(parsedArticlePublishedAt.getTime())
   ? parsedArticlePublishedAt.toISOString()
