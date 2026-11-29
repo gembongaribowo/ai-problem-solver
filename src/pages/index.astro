@@ -243,13 +243,13 @@ const homeStructuredData = {
 
       {!error && hasAnyArticles && (
         <>
-          <section class="filter-bar" aria-label="Browse and search updates">
+          <section class="filter-bar" id="all-updates" aria-label="Browse and search updates">
             <div class="filter-left">
               <div class="filter-label">Browse by category</div>
               <div class="filter-scroll">
-                <button class="filter-chip is-active" type="button" data-filter="all">All</button>
+                <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
                 {categories.map((category) => (
-                  <button class="filter-chip" type="button" data-filter={category.toLowerCase()}>
+                  <button class="filter-chip" type="button" data-filter={category.toLowerCase()} aria-pressed="false">
                     {category}
                   </button>
                 ))}
@@ -259,12 +259,14 @@ const homeStructuredData = {
             <label class="search-box">
               <span class="sr-only">Search updates</span>
               <input id="update-search" type="search" placeholder="Search updates..." autocomplete="off" />
+              <button class="search-clear" id="clear-search" type="button" aria-label="Clear search" hidden>×</button>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="m20 20-3.6-3.6"></path>
               </svg>
             </label>
           </section>
+          <p class="filter-results-status" id="filter-results-status" aria-live="polite"></p>
 
           <section class="update-section today-section" data-section>
             <div class="section-heading">
@@ -496,6 +498,8 @@ const homeStructuredData = {
       const sections = document.querySelectorAll('[data-section]');
       const emptyState = document.getElementById('filter-empty');
       const searchInput = document.getElementById('update-search');
+      const clearSearchButton = document.getElementById('clear-search');
+      const filterResultsStatus = document.getElementById('filter-results-status');
       const archiveGrid = document.getElementById('archive-grid');
       const archivePagination = document.getElementById('archive-pagination');
       const archivePaginationStatus = document.getElementById('archive-pagination-status');
@@ -588,6 +592,15 @@ const homeStructuredData = {
         const archiveSection = archiveGrid?.closest('[data-section]');
         if (archiveSection) archiveSection.hidden = archiveCount === 0;
         if (emptyState) emptyState.hidden = visibleRecentTotal + archiveCount !== 0 || archiveHasMore;
+        if (clearSearchButton) clearSearchButton.hidden = !searchTerm;
+        if (filterResultsStatus) {
+          const shownCount = visibleRecentTotal + archiveCount;
+          const hasActiveSearch = Boolean(searchTerm || selectedFilter !== 'all');
+          filterResultsStatus.textContent = hasActiveSearch
+            ? (shownCount === 0 && !archiveHasMore ? 'No matching updates found.' : `Showing ${shownCount} matching updates${archiveHasMore ? ' · more available below' : ''}`)
+            : `Browse ${shownCount} visible updates, or search the archive.`;
+        }
+        chips.forEach((chip) => chip.setAttribute('aria-pressed', String((chip.dataset.filter || 'all') === selectedFilter)));
       };
 
       const updateArchiveStatus = () => {
@@ -674,6 +687,15 @@ const homeStructuredData = {
         window.clearTimeout(searchDebounce);
         searchDebounce = window.setTimeout(() => fetchArchivePage(), 250);
         refreshRecentCards();
+      });
+
+      clearSearchButton?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        searchTerm = '';
+        window.clearTimeout(searchDebounce);
+        refreshRecentCards();
+        fetchArchivePage();
+        searchInput?.focus();
       });
 
       loadMoreButton?.addEventListener('click', () => fetchArchivePage({ append: true }));
@@ -926,7 +948,10 @@ const homeStructuredData = {
   }
   .search-box input { width: 100%; border: 0; outline: 0; background: transparent; color: #172033; font: inherit; font-size: 12px; }
   .search-box input::placeholder { color: #8b97a8; }
-  .search-box svg { width: 17px; height: 17px; fill: none; stroke: #667085; stroke-width: 1.8; }
+  .search-box svg { width: 17px; height: 17px; flex: 0 0 auto; fill: none; stroke: #667085; stroke-width: 1.8; }
+  .search-clear { width: 24px; height: 24px; flex: 0 0 auto; border: 0; border-radius: 50%; background: #dce2e8; color: #344054; font-size: 18px; line-height: 1; cursor: pointer; }
+  .search-clear:hover { background: #cbd5e1; }
+  .filter-results-status { min-height: 16px; margin: -8px 2px 14px; color: #667085; font-size: 11px; font-weight: 650; }
 
   .update-section {
     margin-bottom: 18px;
