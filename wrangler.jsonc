@@ -4,8 +4,7 @@
   "compatibility_date": "2026-08-08",
   "vars": {
     "ARTICLES_DATA_SOURCE": "d1",
-    "ARTICLES_D1_READY": "true",
-    "ARTICLES_DUAL_WRITE": "false"
+    "ARTICLES_D1_READY": "true"
   },
   "assets": {
     "directory": "./dist"
