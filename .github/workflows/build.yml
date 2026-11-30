@@ -6,13 +6,12 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # Build-only values: production secrets are never stored in CI.
-      PUBLIC_SUPABASE_URL: https://example.supabase.co
-      PUBLIC_SUPABASE_KEY: build-only-placeholder-key
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
