@@ -13,7 +13,7 @@
     "generate-types": "wrangler types"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.2.0",
+    "@astrojs/cloudflare": "^14.4.10",
     "astro": "^7.2.0",
     "wrangler": "^4.168.0"
   }
